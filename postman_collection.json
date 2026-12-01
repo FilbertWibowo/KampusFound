@@ -1,0 +1,215 @@
+{
+  "info": {
+    "name": "KampusFound REST API v0.4.0 (Kelompok 4 SWSL)",
+    "description": "Koleksi lengkap endpoint REST API KampusFound — Lost & Found Barang Mahasiswa Universitas Tidar (Kampus Tuguran & Sidotopo). Mencakup Auth, Katalog, Upload Foto, Laporan Kehilangan, Klaim Idempoten (client_ref), OWASP API1 Object-Level Auth, Verifikasi Satpam, Serah Terima, Notifikasi Auto-Matching, dan Panel Admin.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "token_mhs", "value": "" },
+    { "key": "token_satpam", "value": "" },
+    { "key": "token_admin", "value": "" },
+    { "key": "client_ref", "value": "550e8400-e29b-41d4-a716-446655440000" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Auth",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{base_url}}/health" }
+        },
+        {
+          "name": "Login Mahasiswa (Filbert)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"filbert.wibowo@students.untidar.ac.id\",\"password\":\"KampusFound2026!\",\"device_name\":\"postman\"}"
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Satpam (Bpk. Hendra)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"satpam@untidar.ac.id\",\"password\":\"KampusFound2026!\",\"device_name\":\"postman\"}"
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Profil Aktif (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_mhs}}" }],
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout (Revoke Token 204)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_mhs}}" }],
+            "url": "{{base_url}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Master & Katalog Barang",
+      "item": [
+        {
+          "name": "List Kategori",
+          "request": { "method": "GET", "url": "{{base_url}}/categories" }
+        },
+        {
+          "name": "List Lokasi Kampus",
+          "request": { "method": "GET", "url": "{{base_url}}/locations" }
+        },
+        {
+          "name": "List Barang Temuan (Filter Tuguran)",
+          "request": { "method": "GET", "url": "{{base_url}}/found-items?campus=Tuguran" }
+        },
+        {
+          "name": "Detail Barang Temuan #1",
+          "request": { "method": "GET", "url": "{{base_url}}/found-items/1" }
+        },
+        {
+          "name": "Buat Laporan Barang Temuan (Idempoten)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_mhs}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Payung Lipat Biru Tua\",\"description\":\"Ditemukan di bangku depan ruang kelas FT-03 lantai 2.\",\"specific_spot\":\"Koridor Lantai 2 FT-03\",\"verification_question\":\"Sebutkan merek dan warna gagang payung\",\"category_id\":5,\"location_id\":2,\"client_ref\":\"ref-found-001\"}"
+            },
+            "url": "{{base_url}}/found-items"
+          }
+        },
+        {
+          "name": "Ubah Laporan Barang Temuan (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_satpam}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"specific_spot\":\"Pos Keamanan FT Tuguran (Sudah diamankan)\"}"
+            },
+            "url": "{{base_url}}/found-items/1"
+          }
+        },
+        {
+          "name": "List Laporan Kehilangan",
+          "request": { "method": "GET", "url": "{{base_url}}/lost-items" }
+        }
+      ]
+    },
+    {
+      "name": "3. Klaim, Idempotensi & Verifikasi",
+      "item": [
+        {
+          "name": "Ajukan Klaim (POST 201 / Replay 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_mhs}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"found_item_id\":3,\"verification_answer\":\"Ada lakban kuning di dekat konektor USB-C\",\"evidence_note\":\"Nota pembelian dan foto laptop Lenovo ThinkPad\",\"client_ref\":\"{{client_ref}}\"}"
+            },
+            "url": "{{base_url}}/claims"
+          }
+        },
+        {
+          "name": "Daftar Klaim Saya",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_mhs}}" }],
+            "url": "{{base_url}}/claims/my"
+          }
+        },
+        {
+          "name": "Detail Klaim #1 (OWASP API1 Check)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_mhs}}" }],
+            "url": "{{base_url}}/claims/1"
+          }
+        },
+        {
+          "name": "Verifikasi Klaim oleh Satpam (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_satpam}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"approved\",\"verification_notes\":\"Ciri fisik cocok dengan barang di Pos Keamanan\"}"
+            },
+            "url": "{{base_url}}/claims/1/verify"
+          }
+        },
+        {
+          "name": "Konfirmasi Serah Terima Fisik",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token_satpam}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"claim_id\":1,\"recipient_name\":\"Filbert Wibowo\",\"recipient_nim\":\"2440506049\"}"
+            },
+            "url": "{{base_url}}/handovers/confirm"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Notifikasi & Admin",
+      "item": [
+        {
+          "name": "Daftar Notifikasi Pengguna",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_mhs}}" }],
+            "url": "{{base_url}}/notifications"
+          }
+        },
+        {
+          "name": "Rekap Statistik Bulanan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": "{{base_url}}/reports/monthly"
+          }
+        },
+        {
+          "name": "Jalankan Scheduler Kedaluwarsa 30 Hari",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": "{{base_url}}/scheduler/expire-check"
+          }
+        }
+      ]
+    }
+  ]
+}

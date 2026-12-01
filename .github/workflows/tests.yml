@@ -1,0 +1,52 @@
+name: KampusFound CI (Backend + Flutter Client)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, curl, openssl, gd
+
+      - name: Lint PHP backend
+        run: php -l kampusfound_backend/public/index.php
+
+      - name: Start API server & run integration tests
+        run: |
+          php -S 127.0.0.1:8000 -t kampusfound_backend/public > /tmp/api.log 2>&1 &
+          sleep 2
+          php test_integration.php
+
+  flutter-client-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Install dependencies
+        working-directory: kampusfound_mobile
+        run: flutter pub get
+
+      - name: Static analysis
+        working-directory: kampusfound_mobile
+        run: flutter analyze
+
+      - name: Run unit & state tests (MockClient)
+        working-directory: kampusfound_mobile
+        run: flutter test
