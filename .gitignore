@@ -1,0 +1,30 @@
+# Environment & secrets (NEVER commit .env)
+.env
+*.env.local
+
+# SQLite runtime database (auto-created & seeded on first run)
+kampusfound_backend/database/*.sqlite
+kampusfound_backend/database/*.sqlite-journal
+
+# User-uploaded test photos (keep sample_*.png)
+kampusfound_backend/uploads/item_*
+
+# Flutter / Dart build & tool artifacts
+kampusfound_mobile/.dart_tool/
+kampusfound_mobile/.packages
+kampusfound_mobile/build/
+kampusfound_mobile/.flutter-plugins
+kampusfound_mobile/.flutter-plugins-dependencies
+kampusfound_mobile/.pub-cache/
+kampusfound_mobile/.pub/
+kampusfound_mobile/coverage/
+kampusfound_mobile/android/.gradle/
+kampusfound_mobile/android/local.properties
+kampusfound_mobile/android/app/debug/
+kampusfound_mobile/android/app/profile/
+kampusfound_mobile/android/app/release/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
