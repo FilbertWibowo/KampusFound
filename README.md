@@ -2,6 +2,7 @@
 
 **Kelompok 4 — Sistem Web dan Seluler Lanjut (SWSL)**
 Universitas Tidar (Kampus Tuguran & Kampus Sidotopo) · Dosen Pengampu: Imam Adi Nata
+**Video Demo Aplikasi (Pertemuan 12):** https://youtu.be/QMRpFh3JUTU
 
 | No | Nama Anggota | NIM | Peran |
 |---:|---|---|---|
